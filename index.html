@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>House of Anubis · The Secrets Within</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at center,#241f1c,#0a090c 74%);color:#eddfbe;font:16px system-ui,sans-serif}main{width:min(96vw,155vh,1120px)}#juego{width:100%;aspect-ratio:7/4;background:#000;box-shadow:0 0 0 1px #8b744c,0 16px 48px #000a;position:relative}ruffle-player{display:block;width:100%;height:100%}#info{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:12px;pointer-events:none}#info:empty{display:none}footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}button{border:1px solid #806b4a;border-radius:6px;color:inherit;font:inherit;font-size:14px;background:#211c18;padding:8px 14px;cursor:pointer}button:hover{background:#493720}h1{font:normal clamp(15px,2vw,22px) Georgia,serif;margin:0}#juego:fullscreen{height:100vh;width:100vw}#error{color:#ffcb9c;font-size:14px;max-width:100%;overflow-wrap:anywhere}
+
+html,body{height:100%;min-height:0;overflow:hidden}
+main{width:min(100vw,calc((100vh - 44px)*1.75),1120px)}
+#juego{box-shadow:none}
+footer{height:44px;margin:0;padding:0 10px;background:#141113}
+footer button{font-size:13px;padding:5px 10px;white-space:nowrap}
+h1{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:15px}
+#error:not(:empty){position:fixed;inset:auto 0 0;background:#1b1312;padding:10px;z-index:5;text-align:center}
+@media(max-width:440px){footer{justify-content:center}h1{display:none}}
+</style></head>
+<body><main><section id="juego"><div id="info">Cargando el juego…</div></section><footer><h1>House of Anubis · The Secrets Within</h1><button id="ampliar" type="button">Pantalla completa</button></footer><div id="error" role="alert"></div></main>
+
+<script>
+const aviso=document.getElementById("error"),info=document.getElementById("info"),juego=document.getElementById("juego");
+const root='https://anubis.invalid/';
+window.RufflePlayer={config:{polyfills:false,publicPath:root}};
+const archivos={"config.xml":["base-df78abc9f9.bin",0,230],"pathurl.xml":["base-df78abc9f9.bin",230,11303],"xml/urls.xml":["base-df78abc9f9.bin",11533,147],"data/manifest.xml":["base-df78abc9f9.bin",11680,92],"data/loadmap.xml":["base-df78abc9f9.bin",11772,2153],"data/pathurl.xml":["base-df78abc9f9.bin",13925,11303],"data/values.xml":["base-df78abc9f9.bin",25228,772],"data/assetmap.xml":["base-df78abc9f9.bin",26000,142797],"data/game.swf":["base-df78abc9f9.bin",168797,537626],"data/version.xml":["base-df78abc9f9.bin",706423,184],"locale/en/logo-latin.swf":["base-df78abc9f9.bin",706607,50229],"locale/en/locale.xml":["base-df78abc9f9.bin",756836,737],"locale/font/dynamo.swf":["base-df78abc9f9.bin",757573,32000],"locale/font/dyn1451.swf":["base-df78abc9f9.bin",789573,11028],"locale/en/set02/final.xml":["base-df78abc9f9.bin",800601,1992],"locale/en/set01/questEnemies.xml":["base-df78abc9f9.bin",802593,3660],"locale/en/set01/questPuzzle.xml":["base-df78abc9f9.bin",806253,4047],"locale/en/set01/questFetch.xml":["base-df78abc9f9.bin",810300,17376],"locale/en/set01/questExplore.xml":["base-df78abc9f9.bin",827676,2303],"locale/en/set01/tutorial.xml":["base-df78abc9f9.bin",829979,1502],"locale/en/set01/items.xml":["base-df78abc9f9.bin",831481,22537],"locale/en/set01/common.xml":["base-df78abc9f9.bin",854018,4497],"locale/en/set01/world.xml":["base-df78abc9f9.bin",858515,3479],"data/db/tutorial.xml":["base-df78abc9f9.bin",861994,461],"data/db/quest/dev.xml":["base-df78abc9f9.bin",862455,4092],"data/db/quest/unlock.xml":["base-df78abc9f9.bin",866547,393],"data/db/quest/explore.xml":["base-df78abc9f9.bin",866940,1560],"data/db/quest/fetch.xml":["base-df78abc9f9.bin",868500,21157],"data/db/quest/tutorial.xml":["base-df78abc9f9.bin",889657,5635],"data/db/quest/enemies.xml":["base-df78abc9f9.bin",895292,3748],"data/db/quest/battle.xml":["base-df78abc9f9.bin",899040,1408],"data/db/quest/puzzle.xml":["base-df78abc9f9.bin",900448,4050],"data/db/puzzle/puzzle.xml":["base-df78abc9f9.bin",904498,1351],"data/db/world/garden.xml":["base-df78abc9f9.bin",905849,23333],"data/db/world/connections.xml":["base-df78abc9f9.bin",929182,9512],"data/db/world/forrest.xml":["base-df78abc9f9.bin",938694,1587],"data/db/world/house.xml":["base-df78abc9f9.bin",940281,21953],"data/db/type/room.xml":["base-df78abc9f9.bin",962234,1159],"data/db/type/fx.xml":["base-df78abc9f9.bin",963393,1200],"data/db/type/char.xml":["base-df78abc9f9.bin",964593,23439],"data/db/type/cuboid.xml":["base-df78abc9f9.bin",988032,9883],"data/db/type/equipment.xml":["base-df78abc9f9.bin",997915,8831],"data/db/type/height.xml":["base-df78abc9f9.bin",1006746,570],"data/db/type/door.xml":["base-df78abc9f9.bin",1007316,5915],"data/db/type/block.xml":["base-df78abc9f9.bin",1013231,896],"data/db/type/container.xml":["base-df78abc9f9.bin",1014127,12140],"data/db/type/enemy.xml":["base-df78abc9f9.bin",1026267,14457],"data/db/type/pickup.xml":["base-df78abc9f9.bin",1040724,29684],"data/db/type/battle.xml":["base-df78abc9f9.bin",1070408,2173],"data/db/type/common.xml":["base-df78abc9f9.bin",1072581,2992],"data/db/state/state_notut.xml":["base-df78abc9f9.bin",1075573,2695],"data/db/state/state_tut.xml":["base-df78abc9f9.bin",1078268,1731],"data/db/sound/soundmap.xml":["base-df78abc9f9.bin",1079999,13760],"data/db/sound/soundscape.xml":["base-df78abc9f9.bin",1093759,8938],"data/asset/video/anubis-intro.f4v":["video-intro-451f7e8087.bin",0,3755055],"data/asset/video/anubis-bonus.f4v":["video-final-b476d407e4.bin",0,7254548],"data/asset/item/batch03.swf":["item-813c1d6049.bin",0,45702],"data/asset/item/batch04.swf":["item-813c1d6049.bin",45702,94823],"data/asset/item/weapons.swf":["item-813c1d6049.bin",140525,160326],"data/asset/item/puzzles.swf":["item-813c1d6049.bin",300851,58750],"data/asset/item/batch0102.swf":["item-813c1d6049.bin",359601,249130],"data/asset/ui/map.swf":["ui-4c5f57e80b.bin",0,558025],"data/asset/ui/final.swf":["ui-4c5f57e80b.bin",558025,155562],"data/asset/ui/screens.swf":["ui-4c5f57e80b.bin",713587,247594],"data/asset/ui/start.swf":["ui-4c5f57e80b.bin",961181,97235],"data/asset/ui/hud.swf":["ui-4c5f57e80b.bin",1058416,719864],"data/asset/ui/tutorialBasic.swf":["ui-4c5f57e80b.bin",1778280,290764],"data/asset/ui/char.swf":["ui-4c5f57e80b.bin",2069044,441620],"data/asset/ui/inventory.swf":["ui-4c5f57e80b.bin",2510664,257496],"data/asset/ui/popup.swf":["ui-4c5f57e80b.bin",2768160,421511],"data/asset/ui/final Report.txt":["ui-4c5f57e80b.bin",3189671,10],"data/asset/ui/preloader.swf":["ui-4c5f57e80b.bin",3189681,29320],"data/asset/ui/intro.swf":["ui-4c5f57e80b.bin",3219001,179021],"data/asset/puzzle/locketAtticKitchen.swf":["puzzle-b6df04841a.bin",0,150747],"data/asset/puzzle/combiNumeric.swf":["puzzle-b6df04841a.bin",150747,104573],"data/asset/puzzle/pieceOne.swf":["puzzle-b6df04841a.bin",255320,691768],"data/asset/puzzle/pieceTwo.swf":["puzzle-b6df04841a.bin",947088,450190],"data/asset/puzzle/devPuzzleA.swf":["puzzle-b6df04841a.bin",1397278,70578],"data/asset/puzzle/combiDigital.swf":["puzzle-b6df04841a.bin",1467856,119560],"data/asset/puzzle/keyTurn.swf":["puzzle-b6df04841a.bin",1587416,142961],"data/asset/puzzle/pieceSix.swf":["puzzle-b6df04841a.bin",1730377,244395],"data/asset/puzzle/pieceFourFive.swf":["puzzle-b6df04841a.bin",1974772,96729],"data/asset/puzzle/combiRotary.swf":["puzzle-b6df04841a.bin",2071501,95262],"data/asset/puzzle/cupOfAnkh.swf":["puzzle-b6df04841a.bin",2166763,308344],"data/asset/fx/extra.swf":["fx-0e6a3ec2a4.bin",0,132808],"data/asset/fx/common.swf":["fx-0e6a3ec2a4.bin",132808,1244703],"data/asset/fx/filterBox.swf":["fx-0e6a3ec2a4.bin",1377511,71360],"data/asset/fx/projectiles.swf":["fx-0e6a3ec2a4.bin",1448871,1360],"data/asset/char/patricia.swf":["char-fc5ab17e68.bin",0,489153],"data/asset/char/mara.swf":["char-fc5ab17e68.bin",489153,492571],"data/asset/char/jerome.swf":["char-fc5ab17e68.bin",981724,417857],"data/asset/char/alfie.swf":["char-fc5ab17e68.bin",1399581,431481],"data/asset/char/mick.swf":["char-fc5ab17e68.bin",1831062,451030],"data/asset/char/victor.swf":["char-fc5ab17e68.bin",2282092,458102],"data/asset/char/fabian.swf":["char-fc5ab17e68.bin",2740194,430865],"data/asset/char/rufus.swf":["char-fc5ab17e68.bin",3171059,273288],"data/asset/char/amber.swf":["char-fc5ab17e68.bin",3444347,508670],"data/asset/char/cinematic.swf":["char-fc5ab17e68.bin",3953017,283332],"data/asset/char/nina.swf":["char-fc5ab17e68.bin",4236349,554195],"data/asset/room/toilet.swf":["room-f90f47e002.bin",0,29504],"data/asset/room/mainHall.swf":["room-f90f47e002.bin",29504,536986],"data/asset/room/kitchen.swf":["room-f90f47e002.bin",566490,249768],"data/asset/room/bedAlfieJerome.swf":["room-f90f47e002.bin",816258,211000],"data/asset/room/attic.swf":["room-f90f47e002.bin",1027258,317232],"data/asset/room/common.swf":["room-f90f47e002.bin",1344490,77346],"data/asset/room/secretRoom.swf":["room-f90f47e002.bin",1421836,43945],"data/asset/room/forrest.swf":["room-f90f47e002.bin",1465781,11814],"data/asset/room/bathRoom.swf":["room-f90f47e002.bin",1477595,94560],"data/asset/room/cellar.swf":["room-f90f47e002.bin",1572155,343365],"data/asset/room/office.swf":["room-f90f47e002.bin",1915520,215986],"data/asset/room/houseOutside.swf":["room-f90f47e002.bin",2131506,707553],"data/asset/room/hallwaySecondFloor.swf":["room-f90f47e002.bin",2839059,221885],"data/asset/room/livingRoom.swf":["room-f90f47e002.bin",3060944,401582],"data/asset/room/bedPatriciaMara.swf":["room-f90f47e002.bin",3462526,257141],"data/asset/room/bedMickFabian.swf":["room-f90f47e002.bin",3719667,201526],"data/asset/room/laundryRoom.swf":["room-f90f47e002.bin",3921193,74615],"data/asset/room/bedNinaAmber.swf":["room-f90f47e002.bin",3995808,206899],"data/asset/room/garden.swf":["room-f90f47e002.bin",4202707,1547180],"data/asset/mob/scarabGarden.swf":["mob-2584126780.bin",0,201955],"data/asset/mob/scarab.swf":["mob-2584126780.bin",201955,209940],"data/asset/mob/bat.swf":["mob-2584126780.bin",411895,62835],"data/asset/mob/scorpion.swf":["mob-2584126780.bin",474730,63213],"data/asset/mob/spider.swf":["mob-2584126780.bin",537943,117911],"data/asset/mob/spiderGarden.swf":["mob-2584126780.bin",655854,117716],"data/asset/mob/scorpionGarden.swf":["mob-2584126780.bin",773570,63995],"data/asset/mob/fly.swf":["mob-2584126780.bin",837565,8539],"data/asset/closeup/cu001.swf":["closeup-45f7ca42ba.bin",0,1105],"data/asset/sound/player.swf":["sound-a0728753dd.bin",0,150246],"data/asset/sound/musicGarden.swf":["sound-a0728753dd.bin",150246,799512],"data/asset/sound/mob.swf":["sound-a0728753dd.bin",949758,190155],"data/asset/sound/musicAB.swf":["sound-a0728753dd.bin",1139913,383497],"data/asset/sound/musicBattle.swf":["sound-a0728753dd.bin",1523410,864127],"data/asset/sound/musicC.swf":["sound-a0728753dd.bin",2387537,154129],"data/asset/sound/house.swf":["sound-a0728753dd.bin",2541666,165993],"data/asset/sound/rufus.swf":["sound-a0728753dd.bin",2707659,247975],"data/asset/sound/ui.swf":["sound-a0728753dd.bin",2955634,77971],"data/asset/sound/puzzle.swf":["sound-a0728753dd.bin",3033605,60774],"data/asset/sound/musicTheme.swf":["sound-a0728753dd.bin",3094379,239625],"ruffle_web_bg.QDRSAAAZ.wasm":["motor-ab23c8d226.bin",0,14638326],"ruffle_web-wasm_mvp_bg.UMWKJ7EM.wasm":["motor-alternativo-070f9859d2.bin",0,14513591]};
+const fetchReal=window.fetch.bind(window);
+const paquetes=new Map();
+function paquete(nombre){
+ if(!paquetes.has(nombre)){
+   const carga=fetchReal(new URL(nombre,document.baseURI)).then(async r=>{
+     if(!r.ok)throw new Error('HTTP '+r.status);
+     const datos=await r.arrayBuffer();
+     const fin=Math.max(...Object.values(archivos).filter(v=>v[0]===nombre).map(v=>v[1]+v[2]));
+     if(datos.byteLength!==fin)throw new Error('Paquete incompleto');
+     return datos;
+   }).catch(err=>{
+     paquetes.delete(nombre);
+     aviso.textContent='No se pudo cargar '+nombre+'. Verificá la conexión y recargá la página.';
+     throw err;
+   });
+   paquetes.set(nombre,carga);
+ }
+ return paquetes.get(nombre);
+}
+window.fetch=async function(resource,options){
+ const url=new URL(typeof resource==="string"?resource:resource.url||resource.href,root);
+ const key=decodeURIComponent(url.pathname).replace(/^\/+/, '');
+ if(!Object.hasOwn(archivos,key)){
+   aviso.textContent='No se encontró el recurso '+key;
+   console.error('Falta',key);return new Response(null,{status:404});
+ }
+ const [file,offset,length]=archivos[key];
+ const bytes=new Uint8Array(await paquete(file),offset,length);
+ const type={wasm:"application/wasm",swf:"application/x-shockwave-flash",xml:"application/xml",f4v:"video/mp4"}[key.split('.').pop()]||'application/octet-stream';
+ const res=new Response(bytes,{headers:{'Content-Type':type,'Content-Length':String(bytes.length)}});
+ Object.defineProperty(res,'url',{value:url.href});
+ return res;
+};
+</script>
+<script src="ruffle.js"></script>
+<script>
+async function inicio(){
+ if(typeof archivos==='undefined'||!window.RufflePlayer.newest){info.textContent="No se cargó el reproductor. Comprobá que ruffle.js esté junto a index.html.";return}
+ const player=window.RufflePlayer.newest().createPlayer();
+ juego.prepend(player);
+ const btn=document.getElementById("ampliar");
+ if(!juego.requestFullscreen)btn.hidden=true;
+ btn.onclick=async()=>{try{await juego.requestFullscreen();player.focus()}catch(e){aviso.textContent="El navegador no permitió la pantalla completa."}};
+ document.addEventListener("fullscreenchange",()=>player.focus());
+ try{
+   await player.ruffle().load({url:root+'data/game.swf',base:root+'data/',parameters:{base:'./data/',config:'',gameName:'House of Anubis The Secrets Within',gameURI:'',adfree:'true'},allowScriptAccess:false,openUrlMode:'deny',preferredRenderer:'wgpu-webgl',autoplay:'on',logLevel:'error',forceScale:true,forceAlign:true,align:'',scale:'showAll',letterbox:'on'});
+   info.textContent="";player.focus();
+ }catch(e){info.textContent="No se pudo iniciar el juego. Probá con Chrome o Edge y la aceleración gráfica activada.";console.error(e)}
+}
+if(location.protocol==='file:'){
+ info.textContent='Esta edición se abre desde un servidor web. Para jugar sin conexión usá JUGAR.html de la edición para PC.';
+}else{window.addEventListener('load',inicio);}
+</script></body></html>
