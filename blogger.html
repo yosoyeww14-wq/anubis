@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Insertar House of Anubis en Blogger</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#131215;color:#f5efe3;font:16px/1.55 system-ui,sans-serif}main{width:min(92%,690px);margin:7vh auto;padding-bottom:4vh}
+header{color:#d7b580;font-size:12px;font-weight:650;letter-spacing:.18em;border-bottom:1px solid #5b4d3e;padding-bottom:14px}
+h1{font:normal clamp(30px,5vw,44px)/1.1 Georgia,serif;margin:24px 0 8px}p{color:#d0cbc2;margin:0 0 22px}label{display:block;font-weight:600;margin:22px 0 8px}input,textarea{font:15px/1.5 monospace;color:#fcf3dd;background:#211f22;border:1px solid #69594c;padding:14px;border-radius:6px;width:100%}textarea{font-size:13px;resize:vertical;display:block}button,a{font:600 15px system-ui;color:#f0cc91}button{background:#efc789;color:#221b11;padding:12px 20px;border:none;border-radius:6px;cursor:pointer}button:disabled{opacity:.5;cursor:default}input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #f3d396;outline-offset:3px}
+nav{margin:16px 0;display:flex;align-items:center;gap:20px;flex-wrap:wrap}#estado{font-size:14px;color:#ead1aa}
+</style></head>
+<body><main>
+<header>HOUSE OF ANUBIS &nbsp; / &nbsp; THE SECRETS WITHIN</header>
+<h1>Insertar el juego en Blogger</h1>
+<p>Copiá el código en la vista HTML de una página o entrada. El juego se adapta al ancho disponible y mantiene sus controles de teclado.</p>
+<label for="url">Dirección pública del juego</label>
+<input type="url" autocomplete="off" spellcheck="false" id="url" placeholder="https://tuusuario.github.io/anubis/">
+<label for="codigo">Código para Blogger</label>
+<textarea readonly id="codigo" rows="9" spellcheck="false"></textarea>
+<nav><button type="button" id="copiar" disabled>Copiar código</button><a id="probar" target="_blank" rel="noopener noreferrer" hidden>Probar el juego ↗</a></nav>
+<p role="status" id="estado"></p>
+</main>
+<script>
+const el=id=>document.getElementById(id),url=el('url'),codigo=el('codigo'),copiar=el('copiar'),probar=el('probar'),estado=el('estado');
+function generar(){
+ codigo.value=''; copiar.disabled=true; probar.hidden=true;
+ try{
+  let u=new URL(url.value.trim());
+  if(u.protocol!=='https:'||u.username||u.password||u.hostname==='github.com'||u.hostname==='raw.githubusercontent.com')throw Error();
+  u.search='';u.hash='';
+  u.pathname=u.pathname.replace(/\/(blogger|index)\.html$/i,'/');
+  if(!u.pathname.endsWith('/'))u.pathname+='/';
+  const href=u.href.replaceAll('&','&amp;').replaceAll('"','&quot;');
+  codigo.value=`<div style="width:100%;max-width:1120px;margin:0 auto;">
+  <div style="position:relative;width:100%;height:0;padding:0 0 calc(57.142857% + 44px);box-sizing:content-box;overflow:hidden;background:#141113;">
+    <iframe title="House of Anubis: The Secrets Within en español" src="${href}" loading="lazy" allow="fullscreen; autoplay" allowfullscreen="allowfullscreen" style="position:absolute;top:0;left:0;display:block;width:100%!important;height:100%!important;max-width:100%;border:0;margin:0;padding:0;"></iframe>
+  </div>
+</div>`;
+  probar.href=u.href;probar.hidden=false;copiar.disabled=false;estado.textContent='Probá el juego antes de publicar. Para jugar necesitás un teclado.';
+ }catch{estado.textContent='Pegá la URL HTTPS de tu sitio publicado en Pages. La dirección del repositorio no sirve para jugar.'}
+}
+if(location.protocol==='https:')url.value=new URL('./',location.href).href;
+url.addEventListener('input',generar);generar();
+copiar.onclick=async()=>{codigo.focus();codigo.select();try{await navigator.clipboard.writeText(codigo.value);estado.textContent='Código copiado. Pegalo en la vista HTML de Blogger.'}catch{estado.textContent='El código quedó seleccionado. Presioná Ctrl+C o Cmd+C para copiarlo.'}};
+</script></body></html>
