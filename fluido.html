@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>House of Anubis · The Secrets Within · Fluido</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at center,#241f1c,#0a090c 74%);color:#eddfbe;font:16px system-ui,sans-serif}main{width:min(96vw,155vh,1120px)}#juego{width:100%;aspect-ratio:7/4;background:#000;box-shadow:0 0 0 1px #8b744c,0 16px 48px #000a;position:relative}ruffle-player{display:block;width:100%;height:100%}#info{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:12px;pointer-events:none}#info:empty{display:none}footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}button{border:1px solid #806b4a;border-radius:6px;color:inherit;font:inherit;font-size:14px;background:#211c18;padding:8px 14px;cursor:pointer}button:hover{background:#493720}h1{font:normal clamp(15px,2vw,22px) Georgia,serif;margin:0}#juego:fullscreen{height:100vh;width:100vw}#error{color:#ffcb9c;font-size:14px;max-width:100%;overflow-wrap:anywhere}
+#web{display:block;position:fixed;inset:0;width:100%;height:100%;background:#08070a;border:0}
+a{color:#f2d695}button:focus-visible{outline:2px solid #f2d695}#error:empty{display:none}
+</style></head>
+<body><main><section id="juego"><div id="info">Cargando el juego…</div></section><footer><h1>House of Anubis · The Secrets Within</h1><button id="ampliar" type="button">Pantalla completa</button></footer><div id="error" role="alert"></div></main>
+<script>
+(function(){
+'use strict';
+const ligero=new URLSearchParams(location.search).get('modo')==='ligero';
+const local=location.protocol==='file:';
+const main=document.querySelector('main');
+const titulo=document.querySelector('h1');
+const estado=document.getElementById('info');
+const boton=document.getElementById('ampliar');
+titulo.textContent=ligero?'Máximo rendimiento':'Modo fluido';
+boton.hidden=true;
+function fallo(){
+  estado.textContent=local?'Poné fluido.html junto a JUGAR.html y la carpeta recursos.':'Subí fluido.html a la misma carpeta que el index.html de Anubis.';
+  const a=document.createElement('a');
+  a.href=local?'JUGAR.html':'./index.html';a.textContent='Abrir versión original';
+  document.getElementById('error').replaceChildren(a);
+}
+function configurar(ligero){
+  'use strict';
+  const limite=ligero?7:12, ancho=ligero?525:700;
+  const firma=[0x60,0xe0,0x4d,0x24,30,0x60,0xe0,0x4d,0x24,1,0x60,0xe0,0x4d,0x62,10,0x24,5,0xa3,0x46,0x9c,0x4e,1,0x46,0x88,0x26,2,0x46,0x87,0x26,2,0x73,0x63,11];
+  // Solo la rutina de perspectiva de la copia corregida. No se escribe en disco.
+  async function optimizar(res,url){
+    if(!res.ok || !/\/game\.swf(?:[?#]|$)/i.test(url))return res;
+    try{
+      const bytes=new Uint8Array(await res.clone().arrayBuffer());
+      if(bytes.length<8||bytes[1]!==87||bytes[2]!==83||![67,70].includes(bytes[0]))return res;
+      const size=new DataView(bytes.buffer).getUint32(4,true);
+      if(size<500000||size>8000000)return res;
+      const data=new Uint8Array(size);
+      data.set(bytes.subarray(0,8));data[0]=70;
+      let cuerpo=bytes.subarray(8);
+      if(bytes[0]===67){
+        const stream=new Blob([cuerpo]).stream().pipeThrough(new DecompressionStream('deflate'));
+        cuerpo=new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+      if(cuerpo.length!==size-8)return res;
+      data.set(cuerpo,8);
+      let indice=-1;
+      for(let i=8;i<=data.length-firma.length;i++){
+        if(data[i]===firma[0] && firma.every((b,j)=>data[i+j]===b)){
+          if(indice!==-1)return res;
+          indice=i+4;
+        }
+      }
+      if(indice<0)return res;
+      data[indice]=limite;
+      const headers=new Headers(res.headers);
+      headers.set('Content-Length',String(size));headers.delete('Content-Encoding');
+      const nuevo=new Response(data,{headers});
+      Object.defineProperty(nuevo,'url',{value:res.url||url});
+      return nuevo;
+    }catch(e){console.warn('Se conserva el SWF sin cambios.',e);return res}
+  }
+  // El cargador puede definir su propio fetch tras reunir las partes del juego.
+  function envolver(fn){
+    return async function(resource,...args){
+      const res=await fn.call(window,resource,...args);
+      const path=typeof resource==='string'?resource:resource.url||resource.href||'';
+      return optimizar(res,res.url||path);
+    };
+  }
+  let solicitud=envolver(window.fetch);
+  Object.defineProperty(window,'fetch',{configurable:true,enumerable:true,
+    get(){return solicitud},set(fn){solicitud=envolver(fn)}});
+  function iniciarEscala(){
+    const p=document.querySelector('ruffle-player');
+    if(!p || !p.parentElement)return false;
+    const marco=p.parentElement;
+    if(getComputedStyle(marco).position==='static')marco.style.position='relative';
+    if(!marco.clientHeight)marco.style.aspectRatio='7 / 4';
+    function ajustar(){
+      const w=marco.clientWidth,h=marco.clientHeight;
+      if(!w||!h)return;
+      const dpr=Math.max(1,window.devicePixelRatio||1);
+      const k=Math.min(1,ancho/(w*dpr),ancho*4/(7*h*dpr));
+      const x=Math.max(1,Math.round(w*k)),y=Math.max(1,Math.round(h*k));
+      const style={display:'block',position:'absolute',inset:'0 auto auto 0',width:x+'px',height:y+'px',
+        'max-width':'none','max-height':'none','min-width':'0','min-height':'0',
+        'transform-origin':'0 0',transform:'scale('+(w/x)+','+(h/y)+')'};
+      for(const [key,val] of Object.entries(style))p.style.setProperty(key,val,'important');
+    }
+    if(window.ResizeObserver)new ResizeObserver(ajustar).observe(marco);
+    window.addEventListener('resize',ajustar);
+    document.addEventListener('fullscreenchange',ajustar);
+    ajustar();return true;
+  }
+  const obs=new MutationObserver(()=>{if(iniciarEscala())obs.disconnect()});
+  if(!iniciarEscala())obs.observe(document,{childList:true,subtree:true});
+}
+
+async function web(){
+  const path=new URL('./index.html',location.href);
+  const res=await fetch(path);
+  if(!res.ok || new URL(res.url).origin!==location.origin)throw Error('index.html');
+  let text=await res.text();
+  if(!/<head\b[^>]*>/i.test(text)||!/ruffle|anubis/i.test(text)||text.includes('function iniciarEscala()'))throw Error('No se reconoce el lanzador.');
+  const base=document.createElement('base');base.href=path.href;
+  const hook=base.outerHTML+'<script>('+configurar.toString()+')('+ligero+');<\/script>';
+  text=text.replace(/<head\b[^>]*>/i,m=>m+hook);
+  const frame=document.createElement('iframe');
+  frame.id='web';frame.title=document.title;frame.allow='autoplay; fullscreen';
+  frame.allowFullscreen=true;frame.srcdoc=text;
+  main.replaceWith(frame);
+}
+function script(src){
+  return new Promise((resolve,reject)=>{
+    const tag=document.createElement('script');
+    tag.src=src;tag.onload=resolve;tag.onerror=reject;document.head.append(tag);
+  });
+}
+async function pc(){
+  await script('recursos/archivos.js');
+const aviso=document.getElementById("error"),info=document.getElementById("info"),juego=document.getElementById("juego");
+const root='https://anubis.invalid/';
+window.RufflePlayer={config:{polyfills:false,publicPath:root}};
+window.fetch=async function(resource,options){
+ const url=new URL(typeof resource==="string"?resource:resource.url||resource.href,root);
+ const key=decodeURIComponent(url.pathname).replace(/^\/+/, '');
+ if(!Object.hasOwn(archivos,key)){
+   aviso.textContent='No se encontró el recurso '+key;
+   console.error('Falta',key);return new Response(null,{status:404});
+ }
+ const raw=atob(archivos[key]);const bytes=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ const type={wasm:"application/wasm",swf:"application/x-shockwave-flash",xml:"application/xml",f4v:"video/mp4"}[key.split('.').pop()]||'application/octet-stream';
+ const res=new Response(bytes,{headers:{'Content-Type':type,'Content-Length':String(bytes.length)}});
+ Object.defineProperty(res,'url',{value:url.href});
+ return res;
+};
+
+  configurar(ligero);
+  await script('recursos/ruffle.js');
+  boton.hidden=false;
+async function inicio(){
+ if(typeof archivos==='undefined'||!window.RufflePlayer.newest){info.textContent="Extraé todo el ZIP y mantené la carpeta recursos junto a JUGAR.html.";return}
+ const player=window.RufflePlayer.newest().createPlayer();
+ juego.prepend(player);
+ const btn=document.getElementById("ampliar");
+ if(!juego.requestFullscreen)btn.hidden=true;
+ btn.onclick=async()=>{try{await juego.requestFullscreen();player.focus()}catch(e){aviso.textContent="El navegador no permitió la pantalla completa."}};
+ document.addEventListener("fullscreenchange",()=>player.focus());
+ try{
+   await player.ruffle().load({url:root+'data/game.swf',base:root+'data/',parameters:{base:'./data/',config:'',gameName:'House of Anubis The Secrets Within',gameURI:'',adfree:'true'},allowScriptAccess:false,openUrlMode:'deny',preferredRenderer:'wgpu-webgl',autoplay:'on',logLevel:'error',forceScale:true,forceAlign:true,align:'',scale:'showAll',letterbox:'on'});
+   info.textContent="";player.focus();
+ }catch(e){info.textContent="No se pudo iniciar el juego. Probá con Chrome o Edge y la aceleración gráfica activada.";console.error(e)}
+}
+
+  await inicio();
+}
+(local?pc():web()).catch(err=>{console.error(err);fallo()});
+})();
+</script></body></html>
